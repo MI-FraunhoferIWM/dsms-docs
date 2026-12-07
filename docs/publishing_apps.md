@@ -1,59 +1,52 @@
 # Publishing apps
 
-You can build your own apps on top of DSMS, for example a dashboard that shows and edits the data of your knowledge items, and publish them for the other users of a DSMS instance.
+You can publish your own web apps in DSMS, for example a dashboard that shows the data of your knowledge items. Published apps run on the DSMS servers, behind the DSMS login, and users open them from a knowledge item of type `app`.
 
 :::{note}
-This is a short, preliminary guide. The DSMS app store is in a pilot phase: some steps are still done by hand by the DSMS team, and details such as the manifest format may change.
+This is a short, preliminary guide. Publishing is in a pilot phase: for now, ask the DSMS team to publish your app.
 :::
 
-## Kinds of apps
+## What your app must do
 
-- Console: a web app that runs permanently, for example a [Dash](https://dash.plotly.com/) dashboard. Users open it in the browser after signing in to DSMS.
-- Workflow: a job that starts, runs and exits, for example a data integration.
-- Service: a backend that only the other parts of the same app can reach.
+1. Be a container image with a fixed version, such as `ghcr.io/acme/my-dashboard:1.0.0` (not `latest`), in a registry we can pull from. The registry can be private.
+2. Listen on one port, as a non-root user.
+3. Serve all its pages and files under the path in the environment variable `DSMS_APP_BASE_PATH`, for example `/store/nash/my-dashboard/`. Most web frameworks have one setting for this:
 
-An app can combine several of them, for example a console with its own backend.
+   | Framework | Setting                                                                 |
+   | --------- | ----------------------------------------------------------------------- |
+   | Dash      | `Dash(__name__, url_base_pathname=os.environ["DSMS_APP_BASE_PATH"])`    |
+   | Streamlit | `streamlit run app.py --server.baseUrlPath "$DSMS_APP_BASE_PATH"`       |
+   | Flask     | register your routes under the path, e.g. with a blueprint `url_prefix` |
 
-## What an app needs
+4. Only if your app reads or writes DSMS data: use the access token of the signed-in user, which comes with every request, with the [DSMS Python SDK](https://dsms-python-sdk.readthedocs.io/en/latest/), and keep one SDK client per user (see the example below). Never use other credentials, and never store the token.
 
-1. A Git repository, one per app. An app with several parts can be one repository with a folder per part. The DSMS team gives you a repository in the GitLab group for DSMS apps.
-2. A `Dockerfile`. The container runs as a non-root user. A console or service listens on one port, and a console answers health checks on a path such as `/healthz` without contacting DSMS.
-3. A CI pipeline that builds the image into the repository's container registry for every Git tag, with the Git tag as the image tag. Use fixed versions, not `latest`.
-4. A manifest `dsms-app.yaml` in the root of the repository that describes the app and its parts for the app store.
+That is all. DSMS takes care of the login, the web address and the HTTPS certificate.
 
-A manifest for a console looks like this:
+## What your app gets
 
-```yaml
-manifest: 1
-slug: my-dashboard
-name: My dashboard
-description: Shows the measurements of a knowledge item.
+| What                              | Where                                     |
+| --------------------------------- | ----------------------------------------- |
+| The path your app is served under | environment variable `DSMS_APP_BASE_PATH` |
+| The address of the DSMS instance  | environment variable `DSMS_HOST_URL`      |
+| The signed-in user                | request header `X-Forwarded-User`         |
+| The user's access token for DSMS  | request header `X-Forwarded-Access-Token` |
 
-components:
-  - name: web
-    kind: console
-    container:
-      image: <registry>/<group>/my-dashboard:1.0.0
-    port: 8050
-    health_path: /healthz
-```
+Only users who may see the app's knowledge item can open the app. Your app acts with the rights of the signed-in user, so it can only see and change what that user may see and change in DSMS.
 
-## Consoles: sign-in and access to DSMS
+## Example
 
-- DSMS puts its login in front of every console, so only signed-in users reach it.
-- Every request to the console carries the signed-in user in the header `X-Forwarded-User` and their access token in the header `X-Forwarded-Access-Token`. The environment variable `DSMS_HOST_URL` holds the address of the DSMS instance.
-- Use the [DSMS Python SDK](https://dsms-python-sdk.readthedocs.io/en/latest/) with that token, with one client per user. When a newer token arrives for the same user, pass it to the client with `set_token`.
-- Never take a token from the URL, the environment or the image, and never use admin or service account credentials. The app acts with the rights of the signed-in user, nothing more.
-
-A minimal example for a Dash or Flask app:
+A complete Dash app that lists knowledge items of the signed-in user:
 
 ```python
 import os
 import threading
 
-from flask import request
-
+import flask
+from dash import Dash, Input, Output, dcc, html
 from dsms import DSMS
+
+app = Dash(__name__, url_base_pathname=os.environ.get("DSMS_APP_BASE_PATH", "/"))
+server = app.server  # for gunicorn
 
 _clients = {}
 _lock = threading.Lock()
@@ -61,8 +54,8 @@ _lock = threading.Lock()
 
 def dsms_client() -> DSMS:
     """The DSMS client of the user who sent the current request."""
-    user = request.headers["X-Forwarded-User"]
-    token = request.headers["X-Forwarded-Access-Token"]
+    user = flask.request.headers["X-Forwarded-User"]
+    token = flask.request.headers["X-Forwarded-Access-Token"]
     with _lock:
         client = _clients.get(user)
         if client is None:
@@ -71,21 +64,54 @@ def dsms_client() -> DSMS:
         else:
             client.set_token(token)
     return client
+
+
+app.layout = html.Div(
+    [
+        html.H1("My dashboard"),
+        dcc.Interval(id="start", interval=1, max_intervals=1),
+        html.Ul(id="items"),
+    ]
+)
+
+
+@app.callback(Output("items", "children"), Input("start", "n_intervals"))
+def show_items(_):
+    hits = dsms_client().search(limit=5)
+    return [html.Li(hit.kitem.name) for hit in hits]
+```
+
+And its `Dockerfile`:
+
+```dockerfile
+FROM python:3.12-slim
+RUN pip install --no-cache-dir dash==4.5.0 gunicorn==23.0.0 \
+    https://github.com/MI-FraunhoferIWM/dsms-python-sdk/archive/refs/heads/fix/per-client-session.tar.gz
+COPY app.py /app/app.py
+WORKDIR /app
+USER 10001
+EXPOSE 8050
+CMD ["gunicorn", "--bind", "0.0.0.0:8050", "--threads", "8", "app:server"]
 ```
 
 :::{note}
-One client per user in the same process needs the SDK with one session per client ([pull request #80](https://github.com/MI-FraunhoferIWM/dsms-python-sdk/pull/80)). Until it is released, install the SDK from the branch `fix/per-client-session`:
-
-```bash
-pip install "dsms-sdk @ git+https://github.com/MI-FraunhoferIWM/dsms-python-sdk@fix/per-client-session"
-```
-
+One SDK client per user in the same process needs the SDK with one session per client ([pull request #80](https://github.com/MI-FraunhoferIWM/dsms-python-sdk/pull/80)). Until it is released, install the SDK from the branch `fix/per-client-session`, as in the `Dockerfile` above.
 :::
+
+To try the app locally, set `DSMS_HOST_URL` and send the two headers yourself, with a token copied from the DSMS web interface.
+
+## Good to know
+
+- Health check: if your app answers a path such as `/healthz` without contacting DSMS, tell us. Otherwise we only check that the port is open.
+- Cookies: apps share one web address, so if your app sets cookies, give them a name of their own and limit them to `DSMS_APP_BASE_PATH`.
+- New versions: build and push a new image with a new version, and ask us to switch to it.
 
 ## Publishing
 
-For now, ask the DSMS team to deploy a tagged version of your app. The app store will take over this step.
+For now, send the DSMS team:
 
-## Example
+- the image, such as `ghcr.io/acme/my-dashboard:1.0.0`, and its port,
+- for a private image: we will tell you how to give us read access, never send a password by email,
+- the knowledge item of type `app` the app belongs to.
 
-The chemical composition registration app is the first app published this way: a Dash console with a `Dockerfile`, a CI pipeline, a `dsms-app.yaml` and sign-in through DSMS. Ask the DSMS team for access to its repository.
+Later you will publish apps yourself from the `app` knowledge item in DSMS.
