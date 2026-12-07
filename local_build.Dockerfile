@@ -1,15 +1,7 @@
-FROM python:3.10-buster
-
-RUN apt-get update
-RUN apt-get install -y pandoc default-jre graphviz
-RUN apt-get install -y texlive-latex-recommended \
-    texlive-latex-extra \
-    texlive-fonts-recommended \
-    latexmk
+FROM python:3.12-slim
 
 WORKDIR /app
-ADD . .
+COPY setup.cfg setup.py README.md ./
+RUN pip install --no-cache-dir .
 
-RUN pip install -r requirements.txt
-
-CMD sphinx-autobuild --host 0.0.0.0 docs docs/_build/html
+CMD ["sphinx-autobuild", "--host", "0.0.0.0", "--port", "8000", "docs", "docs/_build/html"]
