@@ -15,6 +15,11 @@ DSMS basics and core concepts
 Interact via Python scripts
 :::
 
+:::{grid-item-card} Publishing apps
+:link: publishing_apps.html
+Build your own apps and publish them in DSMS
+:::
+
 :::{grid-item-card} Troubleshooting
 :link: troubleshooting.html
 Resolve issues and find solutions to frequently encountered problems.
@@ -41,6 +46,13 @@ frontend_manual/knowledge
 frontend_manual/explore
 frontend_manual/tools
 
+```
+
+```{toctree}
+:hidden: true
+:caption: Apps
+
+publishing_apps
 ```
 
 ```{toctree}
