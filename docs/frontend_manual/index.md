@@ -34,5 +34,4 @@ navigation
 knowledge
 explore
 tools
-troubleshooting
 ```

@@ -4,33 +4,35 @@ This repository hosts the Sphinx user documentation for the DSMS.
 
 The full documentation is available at [https://dsms.readthedocs.io/](https://dsms.readthedocs.io/).
 
-## Local Rendering
+## Local rendering
 
 ### HTML
 
-A server will start, generate the docs and listen for changes in the source files.
-This can be done by using docker or installing the development environment directly on the you machine. Next are installation guides for Docker and Linux OS.
+`sphinx-autobuild` builds the docs, serves them at http://localhost:8000 and rebuilds them when a source file changes.
 
-First, build the Docker image by running the following command:
+With Docker:
 
 ```shell
 docker build -f local_build.Dockerfile -t dsms-docs .
-```
-
-Then, start the program by running:
-
-```shell
 docker run --rm -v $PWD:/app -p 8000:8000 dsms-docs
 ```
 
-### PDF (LaTeX)
-
-To generate a PDF of the documentation, simply run from the root project folder the following code.
-We recommend using virtual environments.
+Or in a virtual environment with Python 3.11 or newer:
 
 ```shell
-pip install -r requirements.txt
+pip install .
+sphinx-autobuild docs docs/_build/html
+```
+
+The build on Read the Docs fails on warnings, so check that your local build has none.
+
+### PDF (LaTeX)
+
+With a LaTeX installation (`latexmk`), from the root of the repository:
+
+```shell
+pip install .
 make -C docs latexpdf
 ```
 
-The generated PDF can be found under docs/\_build/latex/DSMS_user_docs.pdf
+The PDF is written to `docs/_build/latex/DSMS_user_docs.pdf`.

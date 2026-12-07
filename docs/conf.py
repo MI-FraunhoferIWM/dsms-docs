@@ -27,17 +27,14 @@ author = "Pablo de Andres (Fraunhofer IWM)"
 # ones.
 extensions = [
     "myst_parser",  # markdown source support
-    "sphinx.ext.autodoc",  # API ref
-    "sphinx.ext.napoleon",  # API ref Google and NumPy style
-    "sphinx.ext.viewcode",  # API link to source
-    "sphinx.ext.graphviz",  # Graphviz
     "sphinx_copybutton",  # Copy button for codeblocks
-    "nbsphinx",  # Jupyter
-    "IPython.sphinxext.ipython_console_highlighting",  # nb syntax highlight
     "sphinx.ext.autosectionlabel",  # Auto-generate section labels.
     "sphinx_design",  # Create panels in a grid layout or as drop-downs
-    "sphinxcontrib.redoc",  # Render OpenAPI with redoc
 ]
+
+# Section labels are prefixed with their document, so equal headings on
+# different pages do not clash.
+autosectionlabel_prefix_document = True
 
 myst_enable_extensions = [
     "colon_fence",
@@ -46,12 +43,15 @@ myst_enable_extensions = [
     "replacements",
 ]
 
+# Anchors for headings, so links such as page.md#section work.
+myst_heading_anchors = 3
+
 master_doc = "index"
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 # -- Options for HTML output -------------------------------------------------
 
@@ -76,7 +76,5 @@ latex_documents = [
 ]
 latex_logo = "assets/img/logo.png"
 latex_elements = {"figure_align": "H"}
-
-nbsphinx_allow_errors = True
 
 suppress_warnings = ["myst.mathjax"]

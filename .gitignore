@@ -2,3 +2,4 @@
 docs/_build
 node_modules
 *.pyc
+*.egg-info/

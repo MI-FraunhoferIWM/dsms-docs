@@ -11,7 +11,7 @@ DSMS basics and core concepts
 :::
 
 :::{grid-item-card} Python SDK
-:link: python_sdk.html
+:link: https://dsms-python-sdk.readthedocs.io/en/latest/
 Interact via Python scripts
 :::
 
@@ -36,11 +36,7 @@ getting_started
 :hidden: true
 :caption: Frontend manual
 
-frontend_manual/navigation
-frontend_manual/knowledge
-frontend_manual/explore
-frontend_manual/tools
-
+frontend_manual/index
 ```
 
 ```{toctree}
