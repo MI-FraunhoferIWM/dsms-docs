@@ -4,21 +4,16 @@
 # list see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-# -- Path setup --------------------------------------------------------------
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
-# import os
-# import sys
-# sys.path.insert(0, os.path.abspath('.'))
+import os
 
 # -- Project information -----------------------------------------------------
 
 project = "DSMS"
-copyright = "2024, Materials Informatics Team at Fraunhofer IWM"
-author = "Pablo de Andres (Fraunhofer IWM)"
+copyright = "2024-2026, Materials Informatics Team at Fraunhofer IWM"
+author = "Materials Informatics Team at Fraunhofer IWM"
+# The docs have no releases: the version is what Read the Docs builds
+# (latest or a branch name). The epub needs one.
+version = release = os.environ.get("READTHEDOCS_VERSION_NAME", "local")
 
 # -- General configuration ---------------------------------------------------
 
@@ -69,7 +64,7 @@ latex_documents = [
         "index",
         "DSMS_user_docs.tex",
         "DSMS user docs",
-        "Materials Informatics team at Fraunhofer IWM",
+        author,
         "manual",
         "false",
     )
