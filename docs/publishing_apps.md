@@ -31,7 +31,7 @@ That is all. DSMS takes care of the login, the web address and the HTTPS certifi
 | The signed-in user                | request header `X-Forwarded-User`         |
 | The user's access token for DSMS  | request header `X-Forwarded-Access-Token` |
 
-Only users who may see the app's knowledge item can open the app. Your app acts with the rights of the signed-in user, so it can only see and change what that user may see and change in DSMS.
+Only users who may see the app's knowledge item can open the app. Other users get the DSMS "not found" page, as for an app that does not exist. Your app acts with the rights of the signed-in user, so it can only see and change what that user may see and change in DSMS.
 
 ## Example
 
@@ -103,6 +103,8 @@ To try the app locally, set `DSMS_HOST_URL` and send the two headers yourself, w
 ## Good to know
 
 - Health check: if your app answers a path such as `/healthz` without contacting DSMS, tell us. Otherwise we only check that the port is open.
+- Signing in and out: users sign in and out in DSMS, not in your app. Don't add a "Log out" button, it would not sign the user out of DSMS; a link back to DSMS (`DSMS_HOST_URL`) is fine.
+- Pages that stay open: after a user signs out of DSMS, the requests of an open page no longer reach your app, they are sent to the sign-in. If your page updates itself with requests in the background, as Dash does, reload the page when such a request is redirected or refused, so that the user sees the sign-in. Ask us for a ready-made script for Dash.
 - Cookies: apps share one web address, so if your app sets cookies, give them a name of their own and limit them to `DSMS_APP_BASE_PATH`.
 - New versions: build and push a new image with a new version, and ask us to switch to it.
 
