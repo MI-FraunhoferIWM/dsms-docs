@@ -138,7 +138,7 @@ Users who may see the knowledge item then get "Open app". You can change or unpu
 
 Users sign in to your app with their DSMS account, and your app can work with their data for them.
 
-1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret. Then choose single sign-on when you publish: DSMS checks that the app is registered at its address.
+1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret. You can publish with single sign-on right away: until the app is registered at its address, DSMS shows you that it waits for an admin, and users don't see the app.
 2. Put [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) in front of your app:
 
    | Setting                          | Value                                                        |
