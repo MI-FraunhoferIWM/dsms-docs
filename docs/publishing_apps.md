@@ -142,7 +142,7 @@ If the app's address is under "External links" on the knowledge item today, publ
 
 Users sign in to your app with their DSMS account, and your app can work with their data for them.
 
-1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret. You can publish with single sign-on right away: until the app is registered at its address, DSMS shows you that it waits for an admin, and users don't see the app.
+1. Publish the app with single sign-on. DSMS informs the admins of your DSMS instance automatically; they register your app at its address and give you a client ID and a client secret. Until then, DSMS shows you that the app waits for an admin, and users don't see it.
 2. Put [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) in front of your app:
 
    | Setting                          | Value                                                        |
