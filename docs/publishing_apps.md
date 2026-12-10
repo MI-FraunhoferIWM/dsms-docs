@@ -132,6 +132,10 @@ If your app already runs on a server of yours, publish it yourself:
 
 Users who may see the knowledge item then get "Open app". You can change or unpublish the app there at any time. DSMS shows the link only to those users, but anyone who knows the address can reach your app, so protect it as you need.
 
+:::{tip}
+If the app's address is under "External links" on the knowledge item today, publish the app as above and then remove that link. With single sign-on, users only see "Open app" once an admin has registered the app, so keep the external link until then.
+:::
+
 (webapp-sign-in-sso)=
 
 ### Single sign-on
