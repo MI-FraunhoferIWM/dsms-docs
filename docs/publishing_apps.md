@@ -138,7 +138,7 @@ Users who may see the knowledge item then get "Open app". You can change or unpu
 
 Users sign in to your app with their DSMS account, and your app can work with their data for them.
 
-1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret, and choose this option for your app.
+1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret. Then choose single sign-on when you publish: DSMS checks that the app is registered at its address.
 2. Put [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) in front of your app:
 
    | Setting                          | Value                                                        |
@@ -153,7 +153,7 @@ Users sign in to your app with their DSMS account, and your app can work with th
 
 3. Your app then gets the signed-in user in the header `X-Forwarded-User` and the user's access token in `X-Forwarded-Access-Token`, as an app on the DSMS servers does. Use them as in the [example](#example), with `DSMS_HOST_URL` set to the DSMS address.
 
-Users see a consent screen the first time they sign in to your app. Until the admin has registered the app, users cannot sign in to it.
+Users see a consent screen the first time they sign in to your app.
 
 oauth2-proxy keeps its own session. When the user signs out of DSMS, your app may still get the old token for a while, and DSMS refuses it. Then send the user to `/oauth2/sign_out?rd=/`: oauth2-proxy ends its session and signs the user in again.
 
