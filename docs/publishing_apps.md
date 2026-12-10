@@ -159,7 +159,7 @@ Users sign in to your app with their DSMS account, and your app can work with th
 
 Users see a consent screen the first time they sign in to your app.
 
-While your app is paused, single sign-on keeps working, for 90 days by default. Unpublishing stops it right away; publishing the app again in that time brings it back. After that, the admins have to register your app again.
+While your app is paused, single sign-on keeps working, for 30 days by default. Unpublishing stops it right away; publishing the app again in that time brings it back. After that, the admins have to register your app again.
 
 oauth2-proxy keeps its own session. When the user signs out of DSMS, your app may still get the old token for a while, and DSMS refuses it. Then send the user to `/oauth2/sign_out?rd=/`: oauth2-proxy ends its session and signs the user in again.
 
