@@ -1,9 +1,12 @@
 # Publishing apps
 
-You can publish your own web apps in DSMS, for example a dashboard that shows the data of your knowledge items. Published apps run on the DSMS servers, behind the DSMS login, and users open them from a knowledge item of type `app`.
+You can publish your own web apps in DSMS, for example a dashboard that shows the data of your knowledge items. Users open them with "Open app" on a knowledge item of type `app`. An app can run in two places:
+
+- On your own server: you publish it yourself, see [Apps on your own server](#apps-on-your-own-server).
+- On the DSMS servers, behind the DSMS login: DSMS runs your app from a container image, see below.
 
 :::{note}
-This is a short, preliminary guide. Publishing is in a pilot phase: for now, ask the DSMS team to publish your app.
+Apps on the DSMS servers are in a pilot phase: for now, ask the DSMS team to publish your app.
 :::
 
 ## What your app must do
@@ -116,4 +119,65 @@ For now, send the DSMS team:
 - for a private image: we will tell you how to give us read access, never send a password by email,
 - the knowledge item of type `app` the app belongs to.
 
-Later you will publish apps yourself from the `app` knowledge item in DSMS.
+Later you will publish these apps yourself from the `app` knowledge item in DSMS.
+
+## Apps on your own server
+
+If your app already runs on a server of yours, publish it yourself:
+
+1. Open the app's knowledge item of type `app` and turn on edit mode.
+2. Click the pencil next to "Open app" and choose "On your own server".
+3. Enter the app's address and, optionally, its version and a note for users, e.g. "Needs the VPN".
+4. Choose how users sign in, see below, and publish.
+
+Users who may see the knowledge item then get "Open app". You can change or unpublish the app there at any time. DSMS shows the link only to those users, but anyone who knows the address can reach your app, so protect it as you need.
+
+(webapp-sign-in-sso)=
+
+### Single sign-on
+
+Users sign in to your app with their DSMS account, and your app can work with their data for them.
+
+1. Ask an admin of your DSMS instance to register your app, and tell them its address. They give you a client ID and a client secret, and choose this option for your app.
+2. Put [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) in front of your app:
+
+   | Setting                          | Value                                                        |
+   | -------------------------------- | ------------------------------------------------------------ |
+   | `--provider`                     | `keycloak-oidc`                                              |
+   | `--oidc-issuer-url`              | `<DSMS address>/auth/realms/dsms`                            |
+   | `--client-id`, `--client-secret` | From the admin                                               |
+   | `--redirect-url`                 | `<your app's address>/oauth2/callback`                       |
+   | `--code-challenge-method`        | `S256`                                                       |
+   | `--pass-access-token`            | `true`                                                       |
+   | `--cookie-refresh`               | Shorter than the token lifetime of your instance, e.g. `25m` |
+
+3. Your app then gets the signed-in user in the header `X-Forwarded-User` and the user's access token in `X-Forwarded-Access-Token`, as an app on the DSMS servers does. Use them as in the [example](#example), with `DSMS_HOST_URL` set to the DSMS address.
+
+Users see a consent screen the first time they sign in to your app. Until the admin has registered the app, users cannot sign in to it.
+
+oauth2-proxy keeps its own session. When the user signs out of DSMS, your app may still get the old token for a while, and DSMS refuses it. Then send the user to `/oauth2/sign_out?rd=/`: oauth2-proxy ends its session and signs the user in again.
+
+(webapp-sign-in-token)=
+
+### Access token
+
+Users enter their DSMS access token in your app. This is the quickest to set up, as it needs no admin, and you can switch to single sign-on later.
+
+- Show a form for the token, and pass it to the DSMS Python SDK: `DSMS(host_url="<DSMS address>", token=token)`.
+- Users copy their token in DSMS on My profile, under Advanced.
+- The token stops working after a while. When DSMS refuses it, ask the user for a new one.
+- Keep the token only in the user's session. Never store or log it, and serve your app over HTTPS.
+
+DSMS reminds users to enter their token only in apps they trust.
+
+(webapp-sign-in-none)=
+
+### No sign-in
+
+There is nothing to set up. Anyone with the link can use your app, also without a DSMS account, and your app cannot work with data in DSMS for them.
+
+(webapp-sign-in-own-accounts)=
+
+### Own user accounts
+
+Your app manages its own users and passwords; DSMS passes nothing to it. Tell users in the note how to get an account.
