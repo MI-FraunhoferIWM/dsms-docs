@@ -130,7 +130,7 @@ If your app already runs on a server of yours, publish it yourself:
 3. Enter the app's address and, optionally, its version and a note for users, e.g. "Needs the VPN".
 4. Choose how users sign in, see below, and publish.
 
-Users who may see the knowledge item then get "Open app". You can change or unpublish the app there at any time. DSMS shows the link only to those users, but anyone who knows the address can reach your app, so protect it as you need.
+Users who may see the knowledge item then get "Open app". You can change, pause or unpublish the app there at any time. Pausing hides the app from users and keeps everything else, so you can resume it with one click. DSMS shows the link only to those users, but anyone who knows the address can reach your app, so protect it as you need.
 
 :::{tip}
 If the app's address is under "External links" on the knowledge item today, publish the app as above and then remove that link. With single sign-on, users only see "Open app" once an admin has registered the app, so keep the external link until then.
@@ -158,6 +158,8 @@ Users sign in to your app with their DSMS account, and your app can work with th
 3. Your app then gets the signed-in user in the header `X-Forwarded-User` and the user's access token in `X-Forwarded-Access-Token`, as an app on the DSMS servers does. Use them as in the [example](#example), with `DSMS_HOST_URL` set to the DSMS address.
 
 Users see a consent screen the first time they sign in to your app.
+
+While your app is paused, single sign-on keeps working, for 90 days by default. Unpublishing stops it right away; publishing the app again in that time brings it back. After that, the admins have to register your app again.
 
 oauth2-proxy keeps its own session. When the user signs out of DSMS, your app may still get the old token for a while, and DSMS refuses it. Then send the user to `/oauth2/sign_out?rd=/`: oauth2-proxy ends its session and signs the user in again.
 
