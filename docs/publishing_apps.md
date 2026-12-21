@@ -127,7 +127,7 @@ If your app already runs on a server of yours, publish it yourself:
 
 1. Open the app's knowledge item of type `app` and turn on edit mode.
 2. Click the pencil next to "Open app" and choose "On your own server".
-3. Enter the app's address and, optionally, its version and a note for users, e.g. "Needs the VPN".
+3. Enter the app's address and, optionally, its version and a note for users, e.g. "Needs the VPN". Use an address other users can reach: `localhost` only works on your own computer, so DSMS refuses it.
 4. Choose how users sign in, see below, and publish.
 
 Users who may see the knowledge item then get "Open app". You can change the app there at any time, hide it from users, or remove it:
