@@ -132,7 +132,7 @@ If your app already runs on a server of yours, publish it yourself:
 
 Users who may see the knowledge item then get "Open app". You can change the app there at any time, hide it from users, or remove it:
 
-- "Hide from users": users don't see the app on the knowledge item, and everything else stays as it is. "Show to users" brings it back with one click.
+- "Visible to users": turn it off and save to hide the app from users on the knowledge item for a while; everything else stays as it is. Turn it on again to show it.
 - "Remove app": the app is taken off the knowledge item. You can publish it again later; DSMS fills in what it was. DSMS shows the link only to those users, but anyone who knows the address can reach your app, so protect it as you need.
 
 :::{tip}
